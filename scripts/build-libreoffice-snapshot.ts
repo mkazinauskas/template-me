@@ -10,7 +10,12 @@ const SNAPSHOT_EXPIRATION_MS = 14 * 24 * 60 * 60 * 1000;
 /** Boots a sandbox, installs LibreOffice + fonts, and snapshots it. */
 export async function buildLibreOfficeSnapshot(log: (...args: unknown[]) => void = console.log) {
   log("Creating sandbox...");
-  const sandbox = await Sandbox.create({ image: SANDBOX_IMAGE, timeout: 600_000 });
+  // persistent: false — a failed build must not leave an automatic snapshot behind.
+  const sandbox = await Sandbox.create({
+    image: SANDBOX_IMAGE,
+    timeout: 600_000,
+    persistent: false,
+  });
 
   try {
     log("Downloading + installing LibreOffice", LO_VERSION);
@@ -18,7 +23,7 @@ export async function buildLibreOfficeSnapshot(log: (...args: unknown[]) => void
       "-c",
       [
         INSTALL_LIBREOFFICE_CMD,
-        "rm -rf /tmp/lo /tmp/lo.tar.gz",
+        "cd / && rm -rf /tmp/lo /tmp/lo.tar.gz",
         "soffice --version",
       ].join(" && "),
     ]);

@@ -30,9 +30,15 @@ function snapshotId(): string | undefined {
 export function createPdfSandbox(): Promise<Sandbox | null> {
   if (LOCAL_MODE) return Promise.resolve(null);
   const id = snapshotId();
+  // persistent: false — by default, stopping a sandbox saves a snapshot of its
+  // disk for 30 days, which would retain users' documents and cost storage.
   return id
-    ? Sandbox.create({ source: { type: "snapshot", snapshotId: id }, timeout: 120_000 })
-    : Sandbox.create({ image: SANDBOX_IMAGE, timeout: 300_000 });
+    ? Sandbox.create({
+        source: { type: "snapshot", snapshotId: id },
+        timeout: 120_000,
+        persistent: false,
+      })
+    : Sandbox.create({ image: SANDBOX_IMAGE, timeout: 300_000, persistent: false });
 }
 
 async function ensureLibreOffice(sandbox: Sandbox) {

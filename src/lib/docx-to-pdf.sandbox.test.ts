@@ -37,6 +37,7 @@ describe("createPdfSandbox", () => {
     expect(sandboxCreate).toHaveBeenCalledWith({
       source: { type: "snapshot", snapshotId: "snap-123" },
       timeout: 120_000,
+      persistent: false,
     });
   });
 
@@ -49,6 +50,7 @@ describe("createPdfSandbox", () => {
     expect(sandboxCreate).toHaveBeenCalledWith({
       image: "vercel/sandbox/node:al-24",
       timeout: 300_000,
+      persistent: false,
     });
   });
 });
