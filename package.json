@@ -18,7 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "db:push": "drizzle-kit push",
+    "db:push": "if [ \"$VERCEL_ENV\" = preview ]; then echo 'Skipping db:push: previews share the production database'; else drizzle-kit push; fi",
     "seed:local": "tsx scripts/seed-local-user.ts",
     "set-admin": "tsx scripts/set-admin.ts"
   },

@@ -534,6 +534,10 @@ when the build-time generated snapshot is unavailable.
 npx dotenv -e .env.local -- npx drizzle-kit push
 ```
 
+`npm run db:push` is the same command for build pipelines, except that it does
+nothing on Vercel preview deployments: they share the production database, so a
+pull request's build must never change its schema.
+
 ## Admin panel
 
 Signed-in users with `role: "admin"` on their `user` row can see every user
