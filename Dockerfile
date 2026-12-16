@@ -13,9 +13,9 @@
 # templates actually use. Without them LibreOffice substitutes a font with
 # different glyph widths, so generated PDFs wrap/paginate differently than
 # the same document opened in Word.
-# Caladea is the metric-compatible Cambria replacement (equivalent to
-# google-crosextra-caladea-fonts used on the Fedora/sandbox path). Alpine
-# has no package for it, so we download it directly from Google Fonts.
+# Caladea is the metric-compatible Cambria replacement (on the sandbox path
+# LibreOffice's own RPMs bundle it). Alpine has no package for it, so we
+# download it directly from Google Fonts.
 # Without it, LibreOffice falls back to Noto Serif, whose wider glyphs cause
 # lines to overflow their layout boxes — producing the garbled/overlapping
 # text corruption visible in the local preview.

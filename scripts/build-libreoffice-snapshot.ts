@@ -19,7 +19,6 @@ export async function buildLibreOfficeSnapshot(log: (...args: unknown[]) => void
       [
         INSTALL_LIBREOFFICE_CMD,
         "rm -rf /tmp/lo /tmp/lo.tar.gz",
-        `ln -sf /opt/libreoffice${LO_VERSION.split(".").slice(0, 2).join(".")}/program/soffice /usr/local/bin/soffice 2>/dev/null || sudo ln -sf /opt/libreoffice${LO_VERSION.split(".").slice(0, 2).join(".")}/program/soffice /usr/local/bin/soffice`,
         "soffice --version",
       ].join(" && "),
     ]);
