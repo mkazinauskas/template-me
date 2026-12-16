@@ -1,5 +1,5 @@
 // Runs as part of the Vercel build (see the "vercel-build" script in
-// package.json) to build a fresh LibreOffice sandbox snapshot and bake its
+// package.json; a custom Build Command in Vercel skips it) to build a fresh LibreOffice sandbox snapshot and bake its
 // ID into src/lib/libreoffice-snapshot.generated.ts, so every deployment
 // ships with a snapshot that matches its own LO_DEPS — no more manually
 // re-running create-libreoffice-snapshot.ts and updating a Vercel env var

@@ -1,6 +1,6 @@
 // Manual entry point for building a LibreOffice sandbox snapshot from your
-// own machine — e.g. to test a LO_DEPS change locally before it hits a
-// Vercel build, which now regenerates the snapshot automatically (see
+// own machine — to test a LO_DEPS change locally, or to pin a deployment
+// whose custom Build Command skips the automatic rebuild (see
 // scripts/write-libreoffice-snapshot.ts and the "vercel-build" npm script).
 import { buildLibreOfficeSnapshot } from "./build-libreoffice-snapshot";
 

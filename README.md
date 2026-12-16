@@ -289,10 +289,12 @@ dependencies — Neon Postgres, Vercel Blob, Vercel Sandbox and Resend — are
 available without extra plumbing.
 
 1. **Import the repository** at [vercel.com/new](https://vercel.com/new). The
-   Next.js preset is detected automatically; leave the build settings alone.
+   Next.js preset is detected automatically. With the default build settings,
    Vercel prefers the `vercel-build` script in [`package.json`](package.json)
    over `build`, and that's what rebuilds the LibreOffice snapshot on every
-   deploy (see [below](#libreoffice-sandbox-snapshot)).
+   deploy. A custom Build Command skips it, so you must set
+   `LIBREOFFICE_SANDBOX_SNAPSHOT_ID` yourself
+   (see [below](#libreoffice-sandbox-snapshot)).
 2. **Add a Neon Postgres database** from the project's Storage tab (Vercel
    Marketplace → Neon). It sets `DATABASE_URL` and the `POSTGRES_*` aliases on
    every environment for you.
@@ -309,7 +311,7 @@ available without extra plumbing.
    `BETTER_AUTH_URL` is **not** needed here: the site origin resolved in
    [`env.ts`](src/lib/env.ts) — used for both better-auth's `baseURL` and page
    metadata — prefers `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`, which the
-   platform sets on every deployment. Vercel Sandbox needs no configuration either — deployed
+   platform sets on every deployment. Vercel Sandbox needs no credentials either — deployed
    functions authenticate to it with the OIDC token Vercel injects.
 
 5. **Create the tables** once, against the production database:
@@ -504,29 +506,43 @@ PDF conversion boots a Vercel Sandbox from a pre-built snapshot with
 LibreOffice already installed, so conversion takes ~1-2s instead of the
 ~60s a from-scratch install would need.
 
-The snapshot is rebuilt automatically on every Vercel build: the
-`vercel-build` script (`scripts/write-libreoffice-snapshot.ts`) installs
-LibreOffice + the fonts listed in `src/lib/libreoffice-deps.ts` into a
-fresh sandbox, snapshots it, and bakes the resulting ID into
-`src/lib/libreoffice-snapshot.generated.ts`, which ships as part of that
-deployment. This means the snapshot's fonts/deps can never drift out of
-sync with the code that expects them — no manual step after changing
-`LO_DEPS`. Snapshots expire after 14 days so old ones don't pile up. If
-snapshot creation fails during a build (sandbox API hiccup, etc.), the
-build still succeeds — the deployment just falls back to
-`LIBREOFFICE_SANDBOX_SNAPSHOT_ID` (if set) or a from-scratch install at
-request time.
+Conversion sandboxes are created with `persistent: false`, so stopping one
+discards its disk. By default Vercel would save it as a snapshot for 30 days,
+users' documents included.
 
-For local testing of a `LO_DEPS` change before pushing it (or to pin a
-deployment to a specific snapshot as a manual override):
+Which snapshot a deployment boots from depends on its Vercel Build Command:
+
+- **Custom Build Command (how this project's Vercel deployment is set up).**
+  It runs `npm run db:push && npm run build`, which skips `vercel-build`, so
+  deploys don't rebuild the snapshot. The app boots from the one named in
+  `LIBREOFFICE_SANDBOX_SNAPSHOT_ID`. After changing `LO_VERSION` or `LO_DEPS`
+  in [`libreoffice-deps.ts`](src/lib/libreoffice-deps.ts), build a new snapshot
+  yourself (below), update the variable and redeploy.
+- **Default build settings.** Vercel runs `vercel-build`, whose
+  [`write-libreoffice-snapshot.ts`](scripts/write-libreoffice-snapshot.ts) step
+  builds a new snapshot and bakes its ID into
+  `src/lib/libreoffice-snapshot.generated.ts` for that deployment. That ID wins
+  over `LIBREOFFICE_SANDBOX_SNAPSHOT_ID`. If building the snapshot fails, the
+  build still succeeds and the deployment uses the variable instead.
+
+With neither ID, every conversion installs LibreOffice from scratch (~60s).
+That only covers a missing ID: if the ID names a snapshot that has expired or
+been deleted, conversions fail.
+
+To build a snapshot from your machine:
 
 ```bash
 npx dotenv -e .env.local -- npx tsx scripts/create-libreoffice-snapshot.ts
 ```
 
-then set `LIBREOFFICE_SANDBOX_SNAPSHOT_ID` locally and/or with
-`vercel env add LIBREOFFICE_SANDBOX_SNAPSHOT_ID` — it only takes effect
-when the build-time generated snapshot is unavailable.
+then set `LIBREOFFICE_SANDBOX_SNAPSHOT_ID` to the printed ID in `.env.local`
+and/or with `vercel env add LIBREOFFICE_SANDBOX_SNAPSHOT_ID`. Snapshots built by
+either script expire after 14 days without use; each conversion resets the timer.
+
+LibreOffice is pinned to an exact release and downloaded from the Document
+Foundation's archive, which keeps old versions. Its packages bundle the
+Liberation, Carlito and Caladea fonts that stand in for Arial, Times New Roman,
+Courier New, Calibri and Cambria.
 
 ## Database schema changes
 
