@@ -1,5 +1,5 @@
 import { Sandbox } from "@vercel/sandbox";
-import { INSTALL_LIBREOFFICE_CMD, LO_VERSION } from "../src/lib/libreoffice-deps";
+import { INSTALL_LIBREOFFICE_CMD, LO_VERSION, SANDBOX_IMAGE } from "../src/lib/libreoffice-deps";
 
 // A fresh sandbox's fonts/deps go stale the moment LO_DEPS changes, so keep
 // snapshots time-boxed rather than permanent (expiration: 0) — each build
@@ -10,7 +10,7 @@ const SNAPSHOT_EXPIRATION_MS = 14 * 24 * 60 * 60 * 1000;
 /** Boots a sandbox, installs LibreOffice + fonts, and snapshots it. */
 export async function buildLibreOfficeSnapshot(log: (...args: unknown[]) => void = console.log) {
   log("Creating sandbox...");
-  const sandbox = await Sandbox.create({ runtime: "node24", timeout: 600_000 });
+  const sandbox = await Sandbox.create({ image: SANDBOX_IMAGE, timeout: 600_000 });
 
   try {
     log("Downloading + installing LibreOffice", LO_VERSION);

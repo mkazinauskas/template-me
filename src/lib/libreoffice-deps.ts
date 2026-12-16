@@ -3,6 +3,9 @@
 // installed LibreOffice version and dependencies can never drift between
 // "what a fresh install would get" and "what's baked into the snapshot".
 
+// Amazon Linux 2023, because the install below uses dnf and RPMs.
+export const SANDBOX_IMAGE = "vercel/sandbox/node:al-24";
+
 // Full four-part version, as used by the download archive below.
 export const LO_VERSION = "26.8.3.1";
 

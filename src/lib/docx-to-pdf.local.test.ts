@@ -42,9 +42,9 @@ describe("convertDocxBuffersToPdf", () => {
     expect(result[1].toString()).toBe("pdf-for-/vercel/sandbox/input-1.pdf");
     expect(result[2].toString()).toBe("pdf-for-/vercel/sandbox/input-2.pdf");
     expect(writeFiles).toHaveBeenCalledWith([
-      { path: "input-0.docx", content: buffers[0] },
-      { path: "input-1.docx", content: buffers[1] },
-      { path: "input-2.docx", content: buffers[2] },
+      { path: "/vercel/sandbox/input-0.docx", content: buffers[0] },
+      { path: "/vercel/sandbox/input-1.docx", content: buffers[1] },
+      { path: "/vercel/sandbox/input-2.docx", content: buffers[2] },
     ]);
   });
 

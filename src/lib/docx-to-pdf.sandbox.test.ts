@@ -40,13 +40,16 @@ describe("createPdfSandbox", () => {
     });
   });
 
-  it("boots a fresh node24 runtime when no snapshot id is set", async () => {
+  it("boots a fresh Amazon Linux image when no snapshot id is set", async () => {
     sandboxCreate.mockResolvedValue(makeSandbox());
     const { createPdfSandbox } = await import("@/lib/docx-to-pdf");
 
     await createPdfSandbox();
 
-    expect(sandboxCreate).toHaveBeenCalledWith({ runtime: "node24", timeout: 300_000 });
+    expect(sandboxCreate).toHaveBeenCalledWith({
+      image: "vercel/sandbox/node:al-24",
+      timeout: 300_000,
+    });
   });
 });
 
@@ -60,7 +63,9 @@ describe("convertDocxToPdf", () => {
     const result = await convertDocxToPdf(Buffer.from("docx-bytes"), Promise.resolve(sandbox as never));
 
     expect(result.toString()).toBe("pdf-bytes");
-    expect(writeFiles).toHaveBeenCalledWith([{ path: "input-0.docx", content: expect.any(Buffer) }]);
+    expect(writeFiles).toHaveBeenCalledWith([
+      { path: "/vercel/sandbox/input-0.docx", content: expect.any(Buffer) },
+    ]);
     expect(runCommand).toHaveBeenCalledTimes(2);
     expect(runCommand.mock.calls[0][0]).toBe("sh");
     expect(runCommand.mock.calls[0][1][1]).toContain("dnf install");

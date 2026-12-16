@@ -1,6 +1,6 @@
 import { Sandbox } from "@vercel/sandbox";
 import { after } from "next/server";
-import { INSTALL_LIBREOFFICE_CMD } from "./libreoffice-deps";
+import { INSTALL_LIBREOFFICE_CMD, SANDBOX_IMAGE } from "./libreoffice-deps";
 import { LIBREOFFICE_SNAPSHOT_ID } from "./libreoffice-snapshot.generated";
 import { convertWithLocalSoffice } from "./docx-to-pdf/local-soffice";
 import { env } from "@/lib/env";
@@ -32,7 +32,7 @@ export function createPdfSandbox(): Promise<Sandbox | null> {
   const id = snapshotId();
   return id
     ? Sandbox.create({ source: { type: "snapshot", snapshotId: id }, timeout: 120_000 })
-    : Sandbox.create({ runtime: "node24", timeout: 300_000 });
+    : Sandbox.create({ image: SANDBOX_IMAGE, timeout: 300_000 });
 }
 
 async function ensureLibreOffice(sandbox: Sandbox) {
@@ -62,22 +62,20 @@ async function convertInSandbox(
   try {
     await ensureLibreOffice(sandbox);
 
-    const names = docxBuffers.map((_, i) => `input-${i}.docx`);
-    await sandbox.writeFiles(docxBuffers.map((content, i) => ({ path: names[i], content })));
+    const inputPaths = docxBuffers.map((_, i) => `${SANDBOX_DIR}/input-${i}.docx`);
+    await sandbox.writeFiles(docxBuffers.map((content, i) => ({ path: inputPaths[i], content })));
 
-    const inputPaths = names.map((name) => `${SANDBOX_DIR}/${name}`).join(" ");
     const convert = await sandbox.runCommand("sh", [
       "-c",
-      `HOME=/tmp soffice --headless --convert-to pdf --outdir ${SANDBOX_DIR} ${inputPaths} 2>&1`,
+      `HOME=/tmp soffice --headless --convert-to pdf --outdir ${SANDBOX_DIR} ${inputPaths.join(" ")} 2>&1`,
     ]);
     if (convert.exitCode !== 0) {
       throw new Error(`soffice conversion failed: ${await convert.stdout()}`);
     }
 
     const pdfBuffers = await Promise.all(
-      names.map(async (name, i) => {
-        const pdfPath = `${SANDBOX_DIR}/${name.replace(/\.docx$/, ".pdf")}`;
-        const buffer = await sandbox.readFileToBuffer({ path: pdfPath });
+      inputPaths.map(async (inputPath, i) => {
+        const buffer = await sandbox.readFileToBuffer({ path: inputPath.replace(/\.docx$/, ".pdf") });
         if (!buffer) {
           throw new Error(`Conversion produced no output PDF for document ${i + 1}`);
         }

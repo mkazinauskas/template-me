@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -27,7 +27,7 @@
     "@orpc/client": "^1.17.4",
     "@orpc/server": "^1.17.4",
     "@vercel/blob": "^2.9.0",
-    "@vercel/sandbox": "^3.9.1",
+    "@vercel/sandbox": "^5.4.0",
     "better-auth": "^1.7.30",
     "docxtemplater": "^3.71.3",
     "drizzle-orm": "^0.45.4",
